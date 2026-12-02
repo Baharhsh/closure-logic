@@ -15,10 +15,13 @@ layout: page
   <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
     {% for closure in site.data['closure-types'] %}
     {% assign image_location = closure.image_location | strip %}
+    {% capture browse_url %}{{ '/browse.html' | relative_url }}#closure_type:{{ closure.closure_type | url_param_escape }}{% endcapture %}
     <div class="col">
       <article class="card closure-type-card h-100" aria-labelledby="closure-type-{{ forloop.index }}">
         {% if image_location != empty %}
-        <img class="card-img-top closure-type-card-image" src="{{ image_location | relative_url | escape }}" alt="Illustration of {{ closure.closure_type | escape }}" loading="lazy" decoding="async">
+        <a class="closure-type-image-link d-block" href="{{ browse_url | escape }}" aria-label="Browse examples of {{ closure.closure_type | escape }}">
+          <img class="card-img-top closure-type-card-image" src="{{ image_location | relative_url | escape }}" alt="Illustration of {{ closure.closure_type | escape }}" loading="lazy" decoding="async">
+        </a>
         {% else %}
         <div class="closure-type-card-image d-flex align-items-center justify-content-center px-3">
           <p class="mb-0">Image not yet available</p>
@@ -30,7 +33,7 @@ layout: page
           {% if closure.synonyms != blank %}
           <p class="card-text mb-4"><strong>Also known as:</strong> {{ closure.synonyms | escape }}</p>
           {% endif %}
-          <a class="btn btn-outline-primary mt-auto align-self-center" href="{{ '/browse.html' | relative_url }}#closure_type:{{ closure.closure_type | url_param_escape }}">Browse examples<span class="visually-hidden"> of {{ closure.closure_type | escape }}</span></a>
+          <a class="btn btn-outline-primary mt-auto align-self-center" href="{{ browse_url | escape }}">Browse examples<span class="visually-hidden"> of {{ closure.closure_type | escape }}</span></a>
         </div>
       </article>
     </div>
