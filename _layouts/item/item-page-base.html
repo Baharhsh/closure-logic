@@ -8,7 +8,7 @@ item-meta: true
 <div class="container py-3">
 
     {% include item/breadcrumbs.html %}
-    <div class="my-0 h5 small">{{ page.display_template | replace: "_", " " | upcase }} {% if page.display_template == "compound_object" or page.display_template == "multiple" %}{% assign children = site.data[site.metadata] | where_exp: 'item','item.parentid == page.objectid' %} ({{ children | size }} Items){% endif %}</div>
+    
     <h2 class="mb-3">{{ page.title }}
     </h2>
 
@@ -23,17 +23,21 @@ item-meta: true
                     <div class="item-main-image text-center">
                         {% if page.image_thumb or page.image_small %}
                             {% include item/item-thumb.html %}
-                            {% include feature/button.html text="View Garment Examples" link="#browseItems" color="primary" centered="true"%}
                         {% endif %}
                     </div>
+                    {% if page.display_template == "compound_object" %}
+                    <div id="browseItems" class="mt-4">
+                        {{ content }}
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
+        {% unless page.display_template == "compound_object" %}
         <div id="browseItems" class="col-12 col-md-10">
-
-        {{ content }}
-
+            {{ content }}
         </div>
+        {% endunless %}
 
         <div class="col-md-5 py-4">
             {% include item/citation-box.html %}
