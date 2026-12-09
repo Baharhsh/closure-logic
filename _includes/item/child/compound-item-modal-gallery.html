@@ -7,7 +7,7 @@
     This include requires the Liquid object "child" to be present! The item display requires the compound object item includes in "item/child/".
 
 {% endcomment %}
-<div class="row row-cols-2 row-cols-lg-4 g-2">
+<div class="row row-cols-2 g-2">
     {% for child in children %}
     <div class="col">
         <div class="card h-100">
@@ -107,7 +107,7 @@
                                                     {% endif %}
                                                 </div>
                                                 <div class="my-2">
-                                                    {% include item/child/download-buttons.html %}
+                                                    {% include item/child/download-buttons.html image_download_label="Download garment image" %}
                                                 </div>
                                             </div>
                                         </div>

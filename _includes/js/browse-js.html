@@ -41,7 +41,9 @@ const validFields = [{% for f in fields %}"{{ f.field }}",{% endfor %}"title","d
 const dateFields = ['date', 'created', 'published', 'modified', 'issued', 'date_created', 'date_published'];
 
 // Cache DOM elements
-var loadingIcon, filterTextBox, browseItemsDiv;
+var loadingIcon, browseItemsDiv;
+let basicSearch = { query: "", field: "all" };
+const maxBrowseFields = 3;
 
 {% include helpers/get-icon.js %}
 
@@ -261,7 +263,7 @@ function isDateInRange(itemDate, startDate, endDate) {
 /**
  * Check if item matches search criteria (handles semicolon-separated values)
  */
-function itemMatches(item, field, query, startDate, endDate) {
+function itemMatches(item, field, query, startDate, endDate, exactTerm = false) {
     // Date field search
     if (isDateField(field) && (startDate || endDate)) {
         if (!item[field]) return false;
@@ -286,6 +288,9 @@ function itemMatches(item, field, query, startDate, endDate) {
         // Search specific field
         if (item[field]) {
             const fieldValues = item[field].toString().split(";");
+            if (exactTerm) {
+                return fieldValues.some(value => value.trim().toUpperCase() === q);
+            }
             return fieldValues.some(value => value.trim().toUpperCase().includes(q));
         }
     }
@@ -298,12 +303,15 @@ function itemMatches(item, field, query, startDate, endDate) {
  */
 function filterItems(arr, query, field = "all", startDate = "", endDate = "") {
     loadingIcon.classList.remove("d-none");
+    basicSearch = { query, field };
     
     let filteredItems = arr;
     
     // Apply filter if we have search criteria
     if (query || startDate || endDate) {
-        filteredItems = arr.filter(item => itemMatches(item, field, query, startDate, endDate));
+        const vocabulary = getFieldVocabulary(field);
+        const exactTerm = Boolean(query && findVocabularyTerm(vocabulary, query));
+        filteredItems = arr.filter(item => itemMatches(item, field, query, startDate, endDate, exactTerm));
     }
     
     updateDisplay(filteredItems, query, field, startDate, endDate);
@@ -311,10 +319,13 @@ function filterItems(arr, query, field = "all", startDate = "", endDate = "") {
 }
 
 /**
- * Advanced filter - handles multiple search criteria with boolean logic
+ * Filter by multiple criteria, including Boolean operators in existing Browse links.
  */
-function advancedFilterItems(arr, searchCriteria) {
+function filterSearchCriteria(arr, searchCriteria, useVocabulary = false) {
     loadingIcon.classList.remove("d-none");
+    const exactTerms = searchCriteria.map(({field, value}) =>
+        Boolean(useVocabulary && value && findVocabularyTerm(getFieldVocabulary(field), value))
+    );
     
     const filteredItems = arr.filter(item => {
         if (!searchCriteria?.length) return true;
@@ -327,7 +338,7 @@ function advancedFilterItems(arr, searchCriteria) {
             // Skip empty criteria
             if (!value && !startDate && !endDate) continue;
             
-            const matches = itemMatches(item, field, value, startDate, endDate);
+            const matches = itemMatches(item, field, value, startDate, endDate, exactTerms[i]);
             
             // Apply boolean logic
             switch(boolean) {
@@ -371,7 +382,7 @@ function updateDisplay(filteredItems, query = "", field = "", startDate = "", en
     
     // Focus active input (only if needed)
     if (query || startDate || endDate) {
-        const activeInput = document.querySelector('#filterTextBox:not([style*="display: none"]), #startDate, #endDate');
+        const activeInput = document.querySelector('#filterVocabulary:not(.d-none), #filterTextBox:not([style*="display: none"]), #dateRangeInputs.active #startDate');
         if (activeInput && document.activeElement !== activeInput) {
             activeInput.focus();
         }
@@ -387,7 +398,7 @@ function updateDisplay(filteredItems, query = "", field = "", startDate = "", en
             endDate: endDate
         }];
         displayActiveFilters(searchCriteria);
-    } else if (arguments.length <= 1) { // Only clear if not called from advancedFilterItems
+    } else {
         displayActiveFilters([]);
     }
 }
@@ -416,33 +427,88 @@ function toggleDateInputs(fieldName, container) {
     }
 }
 
+function getFieldVocabulary(field) {
+    return document.getElementById(`browse-vocabulary-${field}`)?.content;
+}
+
+function findVocabularyTerm(vocabulary, query) {
+    if (!vocabulary) return undefined;
+    const normalizedQuery = query.trim().toUpperCase();
+    return Array.from(vocabulary.querySelectorAll('option')).find(option =>
+        option.value.toUpperCase() === normalizedQuery
+    );
+}
+
+function updateSearchInputs(container, field, query) {
+    toggleDateInputs(field, container);
+    const textInput = container.querySelector('.search-input, #filterTextBox');
+    const termSelect = container.querySelector('.vocabulary-input, #filterVocabulary');
+    const vocabulary = termSelect && !isDateField(field) && getFieldVocabulary(field);
+    if (termSelect) {
+        termSelect.classList.toggle('d-none', !vocabulary);
+        termSelect.disabled = !vocabulary;
+        delete termSelect.dataset.restoredValue;
+        if (vocabulary) {
+            termSelect.replaceChildren(vocabulary.cloneNode(true));
+            termSelect.value = findVocabularyTerm(vocabulary, query || '')?.value || '';
+            if (query && !termSelect.value) termSelect.dataset.restoredValue = query;
+            textInput.style.display = 'none';
+        }
+    }
+    if (query !== undefined) textInput.value = vocabulary || isDateField(field) ? '' : query;
+}
+
+function updateBasicSearchInputs(field, query, startDate = '', endDate = '') {
+    const form = document.getElementById('browsePrimaryField');
+    const fieldSelect = document.getElementById('fieldSelect');
+    if (fieldSelect) {
+        fieldSelect.value = field;
+        fieldSelect.dataset.selectedField = fieldSelect.value;
+        document.getElementById('selectedField').textContent = fieldSelect.selectedOptions[0]?.text || 'All Fields';
+    }
+    updateSearchInputs(form, field, query);
+    if (query !== undefined) {
+        form.querySelector('#startDate').value = startDate;
+        form.querySelector('#endDate').value = endDate;
+    }
+}
+
+function readSearchCriterion(container, field) {
+    if (isDateField(field)) {
+        const startDate = container.querySelector('.start-date, #startDate').value.trim();
+        const endDate = container.querySelector('.end-date, #endDate').value.trim();
+        const value = [startDate, endDate].filter(Boolean).join(' - ');
+        return { field, value, startDate, endDate };
+    }
+    const termSelect = container.querySelector('.vocabulary-input, #filterVocabulary');
+    const value = termSelect && !termSelect.disabled
+        ? termSelect.value || termSelect.dataset.restoredValue || ''
+        : container.querySelector('.search-input, #filterTextBox').value.trim();
+    return { field, value };
+}
+
 /**
  * Handle basic search form submission
  */
 function submitFilter() {
-    const query = filterTextBox.value;
-    const fieldSelect = document.querySelector("#fieldSelect");
-    const field = fieldSelect ? fieldSelect.value : "all";
-    
-    if (isDateField(field)) {
-        const startDate = document.querySelector("#startDate").value;
-        const endDate = document.querySelector("#endDate").value;
-        
-        if (!startDate && !endDate) return false;
-        
-        // Use URL parameters for date searches
-        const params = new URLSearchParams();
-        params.set('f0', field);
-        params.set('b0', 'AND');
-        if (startDate) params.set('start0', startDate);
-        if (endDate) params.set('end0', endDate);
-        params.set('v0', `${startDate || ''} - ${endDate || ''}`.trim().replace(/^-\s*|-\s*$/g, ''));
-        
-        window.location = window.location.pathname + "?" + params.toString();
+    const form = document.getElementById('browsePrimaryField');
+    const field = form.querySelector('#fieldSelect')?.value || 'all';
+    const primary = readSearchCriterion(form, field);
+    const extraRows = document.querySelectorAll('#browseSearchRows .search-row');
+    if (extraRows.length || isDateField(field)) {
+        const criteria = [primary, ...Array.from(extraRows, row =>
+            readSearchCriterion(row, row.querySelector('.field-select').value)
+        )].filter(criterion => criterion.value);
+        if (criteria.length) navigateToSearch(criteria, extraRows.length > 0);
+        else resetFilter();
     } else {
-        // Use hash for text searches
-        const hash = field === "all" ? query : `${field}:${query}`;
-        window.location.hash = encodeURIComponent(hash);
+        const hash = primary.value && (field === 'all' ? primary.value : `${field}:${primary.value}`);
+        const encodedHash = encodeURIComponent(hash);
+        if (window.location.search) {
+            window.location = window.location.pathname + (encodedHash ? '#' + encodedHash : '');
+        } else {
+            window.location.hash = encodedHash;
+        }
     }
     return false;
 }
@@ -451,9 +517,8 @@ function submitFilter() {
  * Reset all filters and return to base URL
  */
 function resetFilter() {
-    // Clear UI
-    filterTextBox.value = "";
-    {% unless site.data.theme.faceted-search == false %}document.querySelector("#fieldSelect").value = "all";{% endunless%}
+    updateBasicSearchInputs("all", "");
+    restoreBrowseSearchRows([]);
     
     // Clear URL completely
     if (window.location.hash || window.location.search) {
@@ -461,15 +526,8 @@ function resetFilter() {
         return false;
     }
     
-    // Reset advanced search form
-    const searchRows = document.getElementById('searchRows');
-    if (searchRows) {
-        searchRows.innerHTML = '';
-        for (let i = 0; i < 3; i++) addSearchRow();
-    }
     
     filterItems(items, "", "all");
-    displayActiveFilters([]);
     return false;
 }
 
@@ -490,16 +548,15 @@ function handleHashChange() {
     
     // Clear parameters if using hash
     if (hash && window.location.search) {
-        window.location = window.location.pathname + "#" + hash;
+        window.location = window.location.pathname + "#" + encodeURIComponent(hash);
         return;
     }
+    restoreBrowseSearchRows([]);
     
     // No hash - show all items
     if (!hash) {
-        filterTextBox.value = "";
-        {% unless site.data.theme.faceted-search == false %}document.querySelector("#fieldSelect").value = "all";{% endunless%}
+        updateBasicSearchInputs("all", "");
         filterItems(items, "", "all");
-        updateAdvancedSearchModal([]);
         return;
     }
     
@@ -508,7 +565,9 @@ function handleHashChange() {
     let query = hash;
 
     if (hash.includes(":")) {
-        const [potentialField, hashQuery] = hash.split(":");
+        const separator = hash.indexOf(":");
+        const potentialField = hash.slice(0, separator);
+        const hashQuery = hash.slice(separator + 1);
         if (validFields.includes(potentialField)) {
             field = potentialField;
             query = hashQuery;
@@ -520,151 +579,132 @@ function handleHashChange() {
     }
     
     // Update UI and filter
-    filterTextBox.value = query;
-    {% unless site.data.theme.faceted-search == false %}
-    document.querySelector("#fieldSelect").value = field;{% endunless%}
+    updateBasicSearchInputs(field, query);
     filterItems(items, query, field);
     
-    // Update advanced search modal
-    if (query) {
-        updateAdvancedSearchModal([{boolean: 'AND', field: field, value: query}], true);
-    }
 }
 
-// =============================================================================
-// ADVANCED SEARCH MODAL
-// =============================================================================
+function addBrowseSearchRow(searchRows, values = {}) {
+    const template = document.getElementById('browseSearchRowTemplate');
+    const row = template.content.firstElementChild.cloneNode(true);
+    const fieldSelect = row.querySelector('.field-select');
 
-/**
- * Update advanced search modal to reflect current search state
- */
-function updateAdvancedSearchModal(searchCriteria, forceUpdate = false) {
-    const searchRows = document.getElementById('searchRows');
-    if (!searchRows) return;
-    
-    // Add default empty rows if no criteria
-    if (!searchCriteria.length && searchRows.children.length === 0) {
-        for (let i = 0; i < 3; i++) addSearchRow();
-        return;
-    }
-    
-    // Rebuild rows from criteria
-    if (searchCriteria.length && (searchRows.children.length === 0 || forceUpdate)) {
-        searchRows.innerHTML = '';
-        searchCriteria.forEach(criteria => addSearchRow(criteria));
-        addSearchRow(); // Extra empty row
-    }
-}
+    fieldSelect.value = values.field || 'all';
+    row.querySelector('.start-date').value = values.startDate || '';
+    row.querySelector('.end-date').value = values.endDate || '';
+    updateSearchInputs(row, fieldSelect.value, values.value || '');
 
-/**
- * Add a search row to the advanced search modal
- */
-function addSearchRow(values = {}) {
-    const template = document.getElementById('searchRowTemplate');
-    const searchRows = document.getElementById('searchRows');
-    const newRow = template.content.cloneNode(true);
-    const row = newRow.querySelector('.search-row');
-    
-    // Set initial values
-    if (values.boolean) row.querySelector('.boolean-operator').value = values.boolean;
-    if (values.field) {
-        row.querySelector('.field-select').value = values.field;
-        toggleDateInputs(values.field, row);
-    }
-    if (values.value && !isDateField(values.field)) {
-        row.querySelector('.search-input').value = values.value;
-    }
-    if (values.startDate) {
-        const startInput = row.querySelector('.start-date');
-        if (startInput) startInput.value = values.startDate;
-    }
-    if (values.endDate) {
-        const endInput = row.querySelector('.end-date');
-        if (endInput) endInput.value = values.endDate;
-    }
-    
-    // Hide boolean operator for first row
-    if (searchRows.children.length === 0) {
-        row.querySelector('.boolean-operator').style.visibility = 'hidden';
-    }
-    
-    // Event handlers
-    row.querySelector('.field-select').addEventListener('change', e => toggleDateInputs(e.target.value, row));
+    fieldSelect.addEventListener('change', () => updateSearchInputs(row, fieldSelect.value, ''));
     row.querySelector('.remove-row').addEventListener('click', () => {
         row.remove();
-        if (searchRows.children.length === 1) {
-            searchRows.querySelector('.boolean-operator').style.visibility = 'hidden';
-        }
+        const addButton = document.getElementById('addBrowseField');
+        addButton.classList.remove('d-none');
+        addButton.focus();
     });
-    
-    // Enter key handlers
-    ['.search-input', '.start-date', '.end-date'].forEach(selector => {
-        const input = row.querySelector(selector);
-        if (input) {
-            input.addEventListener('keypress', e => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    submitAdvancedSearch();
-                }
-            });
-        }
-    });
-    
+
     searchRows.appendChild(row);
+    return fieldSelect;
 }
 
-/**
- * Submit advanced search form
- */
-function submitAdvancedSearch(event) {
-    if (event?.preventDefault) event.preventDefault();
-    
-    const form = document.getElementById('advancedSearchForm');
-    const rows = form.querySelectorAll('.search-row');
-    const params = new URLSearchParams();
-    
-    // Build parameters from form rows
-    rows.forEach((row, index) => {
-        const boolean = index === 0 ? 'AND' : row.querySelector('.boolean-operator').value;
-        const field = row.querySelector('.field-select').value;
-        
-        if (isDateField(field)) {
-            const startDate = row.querySelector('.start-date').value.trim();
-            const endDate = row.querySelector('.end-date').value.trim();
-            
-            if (startDate || endDate) {
-                params.set(`b${index}`, boolean);
-                params.set(`f${index}`, field);
-                params.set(`v${index}`, `${startDate || ''} - ${endDate || ''}`.trim().replace(/^-\s*|-\s*$/g, ''));
-                if (startDate) params.set(`start${index}`, startDate);
-                if (endDate) params.set(`end${index}`, endDate);
-            }
-        } else {
-            const value = row.querySelector('.search-input').value.trim();
-            if (value) {
-                params.set(`b${index}`, boolean);
-                params.set(`f${index}`, field);
-                params.set(`v${index}`, value);
-            }
-        }
-    });
-    
-    // Preserve sort
-    const activeSort = document.querySelector(".browse-sort-item.active");
-    if (activeSort) params.set('sort', activeSort.dataset.filter);
-    
-    window.location = window.location.pathname + "?" + params.toString();
-    
-    // Close modal
-    try {
-        const modal = bootstrap.Modal.getInstance(document.getElementById('advancedSearchModal'));
-        modal?.hide();
-    } catch (e) {
-        console.error('Could not close modal:', e);
-    }
-    
-    return false;
+function restoreBrowseSearchRows(criteria) {
+    const searchRows = document.getElementById('browseSearchRows');
+    if (!searchRows) return;
+    searchRows.replaceChildren();
+    const canEdit = criteria.length <= maxBrowseFields && criteria.every(({field, boolean}) =>
+        (field === 'all' || validFields.includes(field)) && (!boolean || boolean === 'AND')
+    );
+    document.getElementById('addBrowseField').classList.toggle('d-none', !canEdit || criteria.length === maxBrowseFields);
+    if (!canEdit || !criteria.length) return;
+
+    const [primary, ...additional] = criteria;
+    updateBasicSearchInputs(primary.field, primary.value || '', primary.startDate, primary.endDate);
+    additional.forEach(criterion => addBrowseSearchRow(searchRows, criterion));
 }
+
+function readSearchParams(params) {
+    const criteria = [];
+    for (let index = 0; params.has(`f${index}`); index++) {
+        criteria.push({
+            field: params.get(`f${index}`),
+            boolean: params.get(`b${index}`),
+            value: params.get(`v${index}`),
+            startDate: params.get(`start${index}`) || '',
+            endDate: params.get(`end${index}`) || ''
+        });
+    }
+    return criteria;
+}
+
+function navigateToSearch(criteria, inline = false, sort = document.querySelector('.browse-sort-item.active')?.dataset.filter) {
+    const params = new URLSearchParams();
+    if (inline) params.set('inline', '1');
+    criteria.forEach(({field, boolean, value, startDate, endDate}, index) => {
+        params.set(`f${index}`, field);
+        params.set(`b${index}`, index === 0 ? 'AND' : boolean || 'AND');
+        params.set(`v${index}`, value);
+        if (startDate) params.set(`start${index}`, startDate);
+        if (endDate) params.set(`end${index}`, endDate);
+    });
+    if (sort) params.set('sort', sort);
+    const query = params.toString();
+    window.location = window.location.pathname + (query ? '?' + query : '');
+}
+
+{% if site.data.theme.advanced-search %}
+function setupAdvancedSearch(modal) {
+    const rows = modal.querySelector('#searchRows');
+    const template = document.getElementById('searchRowTemplate');
+    const form = modal.querySelector('#advancedSearchForm');
+
+    function hideFirstOperator() {
+        const firstOperator = rows.querySelector('.boolean-operator');
+        if (firstOperator) {
+            firstOperator.disabled = true;
+            firstOperator.style.visibility = 'hidden';
+        }
+    }
+
+    function appendRow(criterion = {}) {
+        const row = template.content.firstElementChild.cloneNode(true);
+        const fieldSelect = row.querySelector('.field-select');
+        fieldSelect.value = criterion.field || 'all';
+        row.querySelector('.boolean-operator').value = criterion.boolean || 'AND';
+        row.querySelector('.search-input').value = criterion.value || '';
+        row.querySelector('.start-date').value = criterion.startDate || '';
+        row.querySelector('.end-date').value = criterion.endDate || '';
+        toggleDateInputs(fieldSelect.value, row);
+        fieldSelect.addEventListener('change', () => toggleDateInputs(fieldSelect.value, row));
+        row.querySelector('.remove-row').addEventListener('click', () => {
+            row.remove();
+            hideFirstOperator();
+        });
+        rows.appendChild(row);
+        hideFirstOperator();
+        return fieldSelect;
+    }
+
+    modal.addEventListener('show.bs.modal', () => {
+        const criteria = readSearchParams(new URLSearchParams(window.location.search));
+        if (!criteria.length && basicSearch.query) {
+            criteria.push({field: basicSearch.field, value: basicSearch.query});
+        }
+        rows.replaceChildren();
+        criteria.forEach(appendRow);
+        const emptyRows = Math.max(1, 3 - criteria.length);
+        for (let index = 0; index < emptyRows; index++) appendRow();
+    });
+    modal.querySelector('#addAdvancedSearchField').addEventListener('click', () => appendRow().focus());
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const criteria = Array.from(rows.children, row => ({
+            ...readSearchCriterion(row, row.querySelector('.field-select').value),
+            boolean: row.querySelector('.boolean-operator').value
+        })).filter(criterion => criterion.value);
+        navigateToSearch(criteria);
+    });
+}
+{% endif %}
+
 
 // =============================================================================
 // ACTIVE FILTER INDICATORS
@@ -711,11 +751,12 @@ function displayActiveFilters(searchCriteria) {
         
         const showBoolean = searchCriteria.length > 1 && criteria.boolean !== 'AND';
         button.innerHTML = `
-            <span class="me-1">${showBoolean ? criteria.boolean + ' ' : ''}${fieldName}: "${displayValue}"</span>
+            <span class="me-1"></span>
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-x" viewBox="0 0 16 16">
                 <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
             </svg>
         `;
+        button.firstElementChild.textContent = `${showBoolean ? criteria.boolean + ' ' : ''}${fieldName}: "${displayValue}"`;
         
         button.addEventListener('click', () => {
             if (window.location.hash && !window.location.search) {
@@ -728,22 +769,6 @@ function displayActiveFilters(searchCriteria) {
         container.appendChild(button);
     });
     
-    // Add "Add Field" button
-    const addButton = document.createElement('button');
-    addButton.type = 'button';
-    addButton.className = 'btn btn-outline-secondary btn-sm mb-1{% if site.data.theme.advanced-search == false %} d-none{% endif %}';
-    addButton.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"></path>
-            <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"></path>
-        </svg>
-        Add Field
-    `;
-    addButton.addEventListener('click', () => {
-        new bootstrap.Modal(document.getElementById('advancedSearchModal')).show();
-    });
-    
-    container.appendChild(addButton);
     activeFiltersDiv.appendChild(container);
 }
 
@@ -751,38 +776,12 @@ function displayActiveFilters(searchCriteria) {
  * Remove a specific active filter by rebuilding URL without it
  */
 function removeActiveFilter(filterIndex) {
-    if (window.location.hash && !window.location.search) {
-        resetFilter();
-        return;
-    }
-    
-    const urlParams = new URLSearchParams(window.location.search);
-    const newParams = new URLSearchParams();
-    let newIndex = 0;
-    
-    // Rebuild parameters excluding the removed filter
-    let index = 0;
-    while (urlParams.has(`f${index}`)) {
-        if (index !== filterIndex) {
-            newParams.set(`b${newIndex}`, urlParams.get(`b${index}`));
-            newParams.set(`f${newIndex}`, urlParams.get(`f${index}`));
-            newParams.set(`v${newIndex}`, urlParams.get(`v${index}`));
-            if (urlParams.has(`start${index}`)) newParams.set(`start${newIndex}`, urlParams.get(`start${index}`));
-            if (urlParams.has(`end${index}`)) newParams.set(`end${newIndex}`, urlParams.get(`end${index}`));
-            newIndex++;
-        }
-        index++;
-    }
-    
-    // Preserve sort
-    if (urlParams.has('sort')) newParams.set('sort', urlParams.get('sort'));
-    
-    // Navigate to new URL or reset if no filters left
-    if (newIndex === 0) {
-        resetFilter();
-    } else {
-        window.location = window.location.pathname + '?' + newParams.toString();
-    }
+    const params = new URLSearchParams(window.location.search);
+    const criteria = readSearchParams(params);
+    criteria.splice(filterIndex, 1);
+
+    if (criteria.length) navigateToSearch(criteria, params.get('inline') === '1', params.get('sort'));
+    else resetFilter();
 }
 
 // =============================================================================
@@ -824,7 +823,6 @@ function sorting(jsonObject, keyToSortBy) {
 window.addEventListener('load', function() {
     // Cache DOM elements
     loadingIcon = document.querySelector("#loadingIcon");
-    filterTextBox = document.querySelector('#filterTextBox');
     browseItemsDiv = document.querySelector("#browseItems");
     
     // Initialize default sort
@@ -858,32 +856,11 @@ window.addEventListener('load', function() {
         });
     }
     
-    // Handle advanced search parameters
+    // Restore parameter-based searches and their editable rows.
     if (urlParams.toString()) {
-        const searchRows = document.getElementById('searchRows');
-        if (searchRows) searchRows.innerHTML = '';
-        
-        let index = 0;
-        const searchCriteria = [];
-        
-        // Parse URL parameters into search criteria
-        while (urlParams.has(`f${index}`)) {
-            const criteria = {
-                boolean: urlParams.get(`b${index}`),
-                field: urlParams.get(`f${index}`),
-                value: urlParams.get(`v${index}`)
-            };
-            if (urlParams.has(`start${index}`)) criteria.startDate = urlParams.get(`start${index}`);
-            if (urlParams.has(`end${index}`)) criteria.endDate = urlParams.get(`end${index}`);
-            
-            searchCriteria.push(criteria);
-            if (searchRows) addSearchRow(criteria);
-            index++;
-        }
-        
-        // Add extra empty row and apply filters
-        if (searchRows && searchCriteria.length > 0) addSearchRow();
-        advancedFilterItems(items, searchCriteria);
+        const criteria = readSearchParams(urlParams);
+        restoreBrowseSearchRows(criteria);
+        filterSearchCriteria(items, criteria, urlParams.get('inline') === '1');
     }
     // Handle hash-based search
     else if (window.location.hash) {
@@ -891,11 +868,6 @@ window.addEventListener('load', function() {
     }
     // Default: show all items
     else {
-        const searchRows = document.getElementById('searchRows');
-        if (searchRows) {
-            searchRows.innerHTML = '';
-            for (let i = 0; i < 3; i++) addSearchRow();
-        }
         filterItems(items, "", "all");
     }
     
@@ -911,55 +883,49 @@ function setupEventHandlers() {
     window.addEventListener("hashchange", handleHashChange);
     
     // Form submission handlers
-    document.getElementById('browseFilter').addEventListener('submit', e => {
+    const browseForm = document.getElementById('browseFilter');
+    browseForm.addEventListener('submit', e => {
         e.preventDefault();
         submitFilter();
         return false;
     });
-    
-    const advancedSearchForm = document.getElementById('advancedSearchForm');
-    if (advancedSearchForm) {
-        advancedSearchForm.addEventListener('submit', e => {
-            e.preventDefault();
-            submitAdvancedSearch(e);
-            return false;
-        });
-    }
-    
-    {% unless site.data.theme.faceted-search == false %}
-    // Field selection handlers
-    document.querySelector("#fieldSelect").addEventListener("change", function(e) {
-        const field = e.target.value;
-        
-        if (field === 'advanced') {
-            e.target.value = 'all';
-            new bootstrap.Modal(document.getElementById('advancedSearchModal')).show();
-            return;
+    browseForm.addEventListener('change', event => {
+        if (event.target.matches('.vocabulary-input, #filterVocabulary')) {
+            delete event.target.dataset.restoredValue;
         }
-        
-        toggleDateInputs(field, document.querySelector('#browseFilter'));
-        document.querySelector("#selectedField").textContent = e.target.options[e.target.selectedIndex].text;
+    });
+
+    const addBrowseField = document.getElementById('addBrowseField');
+    addBrowseField?.addEventListener('click', () => {
+        const searchRows = document.getElementById('browseSearchRows');
+        if (searchRows.children.length >= maxBrowseFields - 1) return;
+        const newField = addBrowseSearchRow(searchRows);
+        addBrowseField.classList.toggle('d-none', searchRows.children.length >= maxBrowseFields - 1);
+        newField.focus();
     });
     
-    // Mobile dropdown handler
-    document.addEventListener('click', function(e) {
-        if (e.target.matches('.dropdown-item[data-field]')) {
-            const field = e.target.getAttribute('data-field');
-            const fieldSelect = document.getElementById('fieldSelect');
-            const selectedField = document.getElementById('selectedField');
-            
-            if (field === 'advanced') {
-                new bootstrap.Modal(document.getElementById('advancedSearchModal')).show();
-                return;
-            }
-            
-            if (fieldSelect) {
-                fieldSelect.value = field;
-                fieldSelect.dispatchEvent(new Event('change'));
-            }
-            if (selectedField) selectedField.textContent = e.target.textContent;
+    {% if site.data.theme.advanced-search %}
+    const advancedSearchModal = document.getElementById('advancedSearchModal');
+    setupAdvancedSearch(advancedSearchModal);
+    {% endif %}
+
+    const fieldSelect = document.getElementById('fieldSelect');
+    fieldSelect?.addEventListener('change', () => {
+        {% if site.data.theme.advanced-search %}
+        if (fieldSelect.value === 'advanced') {
+            fieldSelect.value = fieldSelect.dataset.selectedField || 'all';
+            advancedSearchModal.addEventListener('hidden.bs.modal', () => fieldSelect.focus(), {once: true});
+            bootstrap.Modal.getOrCreateInstance(advancedSearchModal).show(fieldSelect);
+            return;
         }
-    });{% endunless %}
+        {% endif %}
+        updateBasicSearchInputs(fieldSelect.value);
+    });
+
+    document.getElementById('browsePrimaryField').addEventListener('click', event => {
+        const option = event.target.closest('.dropdown-item[data-field]');
+        if (option) updateBasicSearchInputs(option.dataset.field);
+    });
     
     // Sort option handlers
     document.querySelectorAll(".browse-sort-item").forEach(button => {
@@ -979,70 +945,16 @@ function setupEventHandlers() {
             const urlParams = new URLSearchParams(window.location.search);
             
             if (urlParams.toString()) {
-                // Advanced search active - update URL with sort parameter
-                const searchCriteria = [];
-                let index = 0;
-                
-                while (urlParams.has(`f${index}`)) {
-                    const criteria = {
-                        boolean: urlParams.get(`b${index}`),
-                        field: urlParams.get(`f${index}`),
-                        value: urlParams.get(`v${index}`)
-                    };
-                    if (urlParams.has(`start${index}`)) criteria.startDate = urlParams.get(`start${index}`);
-                    if (urlParams.has(`end${index}`)) criteria.endDate = urlParams.get(`end${index}`);
-                    searchCriteria.push(criteria);
-                    index++;
-                }
-                
-                const newParams = new URLSearchParams();
-                searchCriteria.forEach((criteria, i) => {
-                    newParams.set(`b${i}`, criteria.boolean);
-                    newParams.set(`f${i}`, criteria.field);
-                    newParams.set(`v${i}`, criteria.value);
-                    if (criteria.startDate) newParams.set(`start${i}`, criteria.startDate);
-                    if (criteria.endDate) newParams.set(`end${i}`, criteria.endDate);
-                });
-                newParams.set('sort', field);
-                
-                window.history.pushState({}, '', window.location.pathname + '?' + newParams.toString());
-                advancedFilterItems(items, searchCriteria);
+                urlParams.set('sort', field);
+                window.history.replaceState({}, '', window.location.pathname + '?' + urlParams.toString());
+                filterSearchCriteria(items, readSearchParams(urlParams), urlParams.get('inline') === '1');
             } else {
                 // Basic search - apply sort and current filter
-                const query = filterTextBox.value;
-                {% if site.data.theme.faceted-search == false %}
-                const searchField = 'all';
-                {% else %}
-                const searchField = document.querySelector("#fieldSelect").value;{% endif %}
-                filterItems(items, query, searchField);
+                filterItems(items, basicSearch.query, basicSearch.field);
             }
         });
     });
     
-    // Advanced search modal handler
-    const advancedSearchModal = document.getElementById('advancedSearchModal');
-    if (advancedSearchModal) {
-        advancedSearchModal.addEventListener('show.bs.modal', function() {
-            // Reflect hash-based search in modal
-            if (window.location.hash && !window.location.search) {
-                const hash = decodeURIComponent(location.hash.substr(1));
-                if (!hash) return;
-                
-                let field = 'all';
-                let query = hash;
-                
-                if (hash.includes(":")) {
-                    const [potentialField, hashQuery] = hash.split(":");
-                    if (validFields.includes(potentialField)) {
-                        field = potentialField;
-                        query = hashQuery;
-                    }
-                }
-                
-                updateAdvancedSearchModal([{boolean: 'AND', field: field, value: query}]);
-            }
-        });
-    }
 }
 </script>
 {% endunless %}

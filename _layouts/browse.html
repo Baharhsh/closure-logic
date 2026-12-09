@@ -6,25 +6,26 @@ custom-foot: js/browse-js.html
 {%- assign fields = site.data.config-browse -%}
 
 <div class="row mb-2">
-    <div class="col-7 col-lg-9">{{ content }}</div>
-    <div class="col-5 col-lg-3 text-end text-lg-start">{% if site.data.theme.advanced-search == true %}{% include advanced-search-modal.html %}{% endif %}</div>
+    <div class="col">{{ content }}</div>
+    {% if site.data.theme.advanced-search %}
+    <div class="col-auto text-end">{% include advanced-search-modal.html %}</div>
+    {% endif %}
 </div>
 <div class="row mb-3 justify-content-center">
     <div class="col-lg-8 text-center">
-        <form role="search" id="browseFilter" onsubmit="submitFilter(); return false;">
-            <div class="input-group input-group-lg">
+        <form role="search" id="browseFilter"{% unless site.data.theme.faceted-search or site.data.theme.advanced-search %} onsubmit="submitFilter(); return false;"{% endunless %}>
+            <div class="input-group input-group-lg" id="browsePrimaryField">
                 {% if site.data.theme.faceted-search == true %}
                 <select class="form-control form-select d-none d-lg-block" id="fieldSelect" style="max-width: 200px;" aria-label="select search field to filter">
                     <option value="all">All Fields</option>
-                    <option value="title">Title</option>
+                    <option value="title">Closure Product or Patent Name</option>
                     {% for f in fields %}
                     {% assign cap-field = f.field | capitalize %}
                     <option value="{{ f.field }}">{{ f.facet_name | default: f.display_name | default: cap-field }}</option>
                     {% endfor %}
-                    <option value="display_template">Content Type</option>
-                    {% if site.data.theme.advanced-search == true %}
-                    <option value="" disabled><hr></option>
-                    <option value="advanced">Advanced Search...</option>{% endif %}
+                    {% if site.data.theme.advanced-search %}
+                    <option value="advanced">Advanced Search…</option>
+                    {% endif %}
                 </select>
                 <!-- Mobile filter button - shows only on small screens -->
                 <div class="{% if site.data.theme.faceted-search == true %}dropdown d-lg-none{% else %}d-none{% endif %}">
@@ -42,13 +43,16 @@ custom-foot: js/browse-js.html
                         <button class="dropdown-item" type="button" data-field="{{ f.field }}">{{ f.facet_name | default: f.display_name | default: cap-field }}</button>
                         {% endfor %}
                         <button class="dropdown-item" type="button" data-field="display_template">Content Type</button>
-                        {% if site.data.theme.advanced-search == true %}
+                        {% if site.data.theme.advanced-search %}
                         <div class="dropdown-divider"></div>
-                        <button class="dropdown-item" type="button" data-field="advanced">Advanced Search...</button>
+                        <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#advancedSearchModal">Advanced Search…</button>
                         {% endif %}
                     </div>
                 </div>{% endif %}
-                <input type="text" class="form-control" id="filterTextBox" placeholder="Filter ... " aria-label="Search"> 
+                <input type="text" class="form-control" id="filterTextBox" placeholder="Enter search term" aria-label="Search">
+                {% if site.data.theme.faceted-search and page.vocabulary_data %}
+                <select class="form-select d-none" id="filterVocabulary" aria-label="Search term" disabled></select>
+                {% endif %}
                 <!-- Update the date range inputs section -->
                 <div id="dateRangeInputs" class="date-range-inputs">
                     <div class="date-input-group">
@@ -58,9 +62,65 @@ custom-foot: js/browse-js.html
                     </div>
                 </div>
                 <button class="btn btn-success" type="submit" title="Filter items" id="filterButton" >Search</button>
-                <button class="btn btn-outline-secondary filter d-none d-lg-flex" onclick="resetFilter(); return false;" data-filter="">Reset</button>
+                <button class="btn btn-outline-secondary filter d-none d-lg-flex" type="button" onclick="resetFilter(); return false;" data-filter="">Reset</button>
             </div>
+            {% if site.data.theme.faceted-search %}
+            <div id="browseSearchRows" class="mt-2"></div>
+            <div class="text-start">
+                <button id="addBrowseField" class="btn btn-outline-secondary btn-sm" type="button">Add Field</button>
+            </div>
+            {% endif %}
         </form>
+        {% if site.data.theme.faceted-search %}
+        <template id="browseSearchRowTemplate">
+            <div class="search-row mb-2">
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-4">
+                        <select class="form-select form-select-sm field-select" aria-label="Metadata Field">
+                            <option value="all">All Fields</option>
+                            <option value="title">Title</option>
+                            {% for f in fields %}
+                            {% assign cap-field = f.field | capitalize %}
+                            <option value="{{ f.field }}">{{ f.facet_name | default: f.display_name | default: cap-field }}</option>
+                            {% endfor %}
+                            <option value="display_template">Content Type</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <input type="text" class="form-control form-control-sm search-input" aria-label="Search term" placeholder="Enter search term">
+                        <select class="form-select form-select-sm vocabulary-input d-none" aria-label="Search term" disabled></select>
+                        <div class="date-range-inputs">
+                            <div class="date-input-group">
+                                <input type="text" class="form-control form-control-sm start-date" aria-label="Start Date" placeholder="Start Date">
+                                <span class="date-separator">to</span>
+                                <input type="text" class="form-control form-control-sm end-date" aria-label="End Date" placeholder="End Date">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-outline-danger btn-sm remove-row" aria-label="Remove condition"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                </div>
+            </div>
+        </template>
+        {% endif %}
+        {% if site.data.theme.faceted-search and page.vocabulary_data %}
+        {% assign vocabulary_rows = site.data[page.vocabulary_data] %}
+        {% for field in fields %}
+        {% assign vocabulary_type = page.vocabulary_fields[field.field] %}
+        {% if vocabulary_type %}
+        {% assign vocabulary_terms = vocabulary_rows | where: 'vocab_type', vocabulary_type | map: 'vocab_term' | uniq %}
+        {% if vocabulary_terms.size > 0 %}
+        <template id="browse-vocabulary-{{ field.field | escape }}">
+            <option value="">Select a term</option>
+            {% for term in vocabulary_terms %}
+            <option value="{{ term | escape }}">{{ term | escape }}</option>
+            {% endfor %}
+        </template>
+        {% endif %}
+        {% endif %}
+        {% endfor %}
+        {% endif %}
         <!-- Active filter indicators -->
         <div id="activeFilters" class="mt-2 text-start"></div>
         <div class="h2" id="numberOf" role="status" aria-atomic="true"></div>
@@ -72,7 +132,7 @@ custom-foot: js/browse-js.html
             </button>
             <div class="dropdown-menu browse-sort-menu" aria-labelledby="browseSortButton">
                 <button class="dropdown-item browse-sort-item {% if site.data.theme.default-sort-field == '' %}active{% endif %}" data-filter="random">Random</button>
-                <button class="dropdown-item browse-sort-item" data-filter="title">Title</button>
+                <button class="dropdown-item browse-sort-item" data-filter="title">Closure Product or Patent Name</button>
                 {% assign sort_options = site.data.config-browse | where_exp: 'i','i.sort_name != nil' %}
                 {% for o in sort_options %}
                 <button class="dropdown-item browse-sort-item" data-filter="{{ o.field | escape }}">{{ o.sort_name }}</button>

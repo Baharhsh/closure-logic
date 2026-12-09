@@ -8,11 +8,11 @@ custom-foot: js/modal-hash-js.html
 ---
 {% assign children = site.data[site.metadata] | where_exp: 'item','item.parentid == page.objectid' %}
 
+
+
 <div class="mb-4 ">
-    
+    <h2 class="text-center">Garment Examples</h2>
     {% include item/child/compound-item-modal-gallery.html %}
 
-    <div class="my-2">
-        {% include item/child/compound-item-download-buttons.html %}
-    </div>
+    {% include item/child/compound-item-download-buttons.html hide_download=true %}
 </div>
