@@ -20,12 +20,12 @@ source-code: https://github.com/CollectionBuilder/collectionbuilder-csv
 # title of site appears in banner
 title: Closure Logic
 # tagline, a short phrase that will appear throughout the site in the top banner
-tagline: Mapping Fasteners in Adaptive and Functional Clothing
+tagline: Mapping Fasteners in Adaptive and Functional Wearables
 # description appears in meta tags and other locations
 # this description might appear in search result lists, keep around 160 characters max
-description: "In this project we will explore different types of closures and fasteners used in adaptive and functional clothing. Sometimes small features in a clothing make a big difference"
+description: "In this project we will explore different types of closures and fasteners used in adaptive and functional clothing and wearables. Sometimes small features in a clothing make a big difference"
 # keywords, a short list of subjects describing the collection, separated by semicolon, to appear in rich markup
-keywords: closures; fasteners; adaptive clothing; functional clothing
+keywords: closures; fasteners; adaptive clothing; functional clothing; wearable technology; fashion design; fashion technology; fashion innovation
 # creator of the digital collection, to appear in meta tags; we typically use our GitHub usernames but feel free to just use your name
 author: Bahar Esfahani
 

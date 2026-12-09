@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="910" height="650" viewBox="0 0 910 650" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Closure Logic Data Collection and Documentation Framework</title>
+  <desc id="diagram-desc">Commercial products and patents are documented using controlled vocabulary for ten categorical fields and a standardized descriptive approach for three free-text fields. Both approaches support a consistent, comparable, traceable and reproducible digital collection.</desc>
+  <style>
+    text { font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif; fill: #242027; }
+    .heading { font-size: 18px; font-weight: 600; }
+    .subtitle { font-size: 16px; fill: #625b64; font-weight: 400; }
+    .item { font-size: 14px; font-weight: 400; }
+    .connector { fill: none; stroke: #8b828d; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+    .rule { stroke: #d2c8d6; stroke-width: 1; }
+  </style>
+  <rect width="910" height="650" rx="0" fill="#f1ebf4"/>
+  <!-- Data collection -->
+  <rect x="15" y="17" width="880" height="105" rx="10" fill="#faf7fa" stroke="#c7bdca"/>
+  <text x="455" y="51" text-anchor="middle" class="heading">Data Collection</text>
+  <text x="455" y="81" text-anchor="middle" class="subtitle">Commercial products and patents</text>
+  <text x="455" y="107" text-anchor="middle" class="subtitle">Product information, images and original sources</text>
+  <!-- Branch -->
+  <path d="M455 127 V142 H234 V157 M455 142 H676 V157" class="connector"/>
+  <!-- Metadata panels -->
+  <rect x="15" y="162" width="430" height="352" rx="10" fill="#e7dceb"/>
+  <rect x="465" y="162" width="430" height="352" rx="10" fill="#faf7fa" stroke="#c7bdca"/>
+  <text x="30" y="200" class="heading">Controlled Vocabulary</text>
+  <text x="30" y="230" class="subtitle">Structured categorical metadata</text>
+  <path d="M30 249 H430" class="rule"/>
+  <g class="item">
+    <text x="30" y="280">Record Type</text>
+    <text x="30" y="304">Apparel Category</text>
+    <text x="30" y="328">Garment Type</text>
+    <text x="30" y="352">Intended User Group</text>
+    <text x="30" y="376">User or Access Need</text>
+    <text x="30" y="400">Closure Type</text>
+    <text x="30" y="424">Closure Location</text>
+    <text x="30" y="448">Method of Operation</text>
+    <text x="30" y="472">Closure Purpose Function</text>
+    <text x="30" y="496">Product Form</text>
+  </g>
+  <text x="480" y="200" class="heading">Free-Text Metadata</text>
+  <text x="480" y="230" class="subtitle">Standardized descriptive approach</text>
+  <path d="M480 249 H880" class="rule"/>
+  <g class="item">
+    <text x="480" y="280">Product or Patent Description</text>
+    <text x="480" y="309">Manufacturer-Stated Claim</text>
+    <text x="480" y="338">Researcher Notes</text>
+  </g>
+  <!-- Merge -->
+  <path d="M234 519 V534 H676 V519 M455 534 V549" class="connector"/>
+  <!-- Outcome -->
+  <rect x="15" y="554" width="880" height="86" rx="10" fill="#e7dceb"/>
+  <text x="455" y="591" text-anchor="middle" class="heading">Closure Logic Digital Collection</text>
+  <text x="455" y="621" text-anchor="middle" class="subtitle">Consistency · Comparability · Traceability · Reproducibility</text>
+</svg>
