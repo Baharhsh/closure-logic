@@ -1,0 +1,23 @@
+{% assign record_fields = include.fields | split: ',' %}
+{% assign config_fields = include.config_fields | split: ',' %}
+<script type="application/json" id="closure-records-data">
+[
+{%- for record in site.data[site.metadata] -%}
+  {%- unless forloop.first -%},{%- endunless -%}
+  {
+    {%- for field in record_fields -%}
+      {%- unless forloop.first -%},{%- endunless -%}
+      {{ field | jsonify }}:{{ record[field] | jsonify | replace: '<', '\u003c' }}
+    {%- endfor -%}
+  }
+{%- endfor -%}
+]
+</script>
+<script type="application/json" id="closure-records-config">
+{
+  {%- for field in config_fields -%}
+    {%- unless forloop.first -%},{%- endunless -%}
+    {{ field | jsonify }}:{{ site.data.closure_analysis_config[field] | jsonify | replace: '<', '\u003c' }}
+  {%- endfor -%}
+}
+</script>

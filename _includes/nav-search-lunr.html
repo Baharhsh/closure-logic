@@ -5,6 +5,7 @@
     Form set up to use the default search page.
 
 {%- endcomment -%}
-<form role="search" id="nav-search" action="{{ '/search/index.html' | relative_url }}"> 
+<form role="search" aria-label="Collection" id="nav-search" action="{{ '/search/index.html' | relative_url }}">
     <input id="nav-search-box" class="form-control" type="search" placeholder="Search" aria-label="Search collection items" name="q">
+    {% if page.nav-search-button %}<button class="btn btn-outline-primary" type="submit">Search</button>{% endif %}
 </form>

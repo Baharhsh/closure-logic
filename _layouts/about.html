@@ -69,7 +69,8 @@ layout: default
                 </button>
             </div>
             <div id="about-toc-list" class="collapse" > 
-            {% include cb/jekyll-toc.html html=content sanitize=true h_min=1 h_max=3 skip_no_ids=true class="jekyll-toc-list" credits=page.credits %}
+            {% assign toc_max_heading = page.toc-max-heading | default: 3 %}
+            {% include cb/jekyll-toc.html html=content sanitize=true h_min=1 h_max=toc_max_heading skip_no_ids=true class="jekyll-toc-list" credits=page.credits %}
             </div>
         </div>
         {% endunless %}

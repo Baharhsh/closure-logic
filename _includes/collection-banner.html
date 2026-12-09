@@ -72,7 +72,7 @@
 {%- else -%}
 <div class="container">
     <div class="row align-items-center">
-        <div id="title" class="{% if site.organization-logo-banner %}col-md-9{% else %}col-12{% endif %}{% if page.layout == 'home-infographic' %} home-title{% endif %}{% if site.data.theme.title-style == 'buttons' %} title-style-buttons{% endif %}">
+        <div id="title" class="{% if site.organization-logo-banner %}col-md-9{% else %}col-12{% endif %}{% if page.layout == 'home-infographic' %} home-title{% endif %}{% if site.data.theme.title-style %} title-style-{{ site.data.theme.title-style | slugify }}{% endif %}">
             <h1 class="mt-2"><a class="text-dark" href="{{ '/' | relative_url }}" >{% include site-title.html %}</a></h1>
             {% if site.tagline %}<p>{{ site.tagline }}</p>{% endif %}
         </div>

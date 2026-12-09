@@ -1,0 +1,115 @@
+<div id="cl-story" data-items="{{ '/items/' | relative_url }}">
+    <nav class="cl-nav" aria-label="Analysis sections">
+        <h2>Explore the Analysis</h2>
+        <p>Choose a section to explore the collection.</p>
+        <div class="cl-nav-links">
+            <a class="cl-nav-link" href="#cl-overview"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span><strong>01 · Collection Overview</strong><small>What does the collection contain?</small></span><span class="cl-nav-arrow" aria-hidden="true">›</span></a>
+            <a class="cl-nav-link" href="#cl-placement"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v5 M5 16v-3h14v3 M12 10v3 M9 2h6v5H9z M2 16h6v6H2z M16 16h6v6h-6z"/></svg><span><strong>02 · Relationship Mapping</strong><small>How are mechanisms and applications connected?</small></span><span class="cl-nav-arrow" aria-hidden="true">›</span></a>
+            <a class="cl-nav-link" href="#cl-descriptive"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18 M7 8h10 M7 13h14 M7 18h7"/></svg><span><strong>03 · Descriptive Analysis</strong><small>What patterns are represented?</small></span><span class="cl-nav-arrow" aria-hidden="true">›</span></a>
+            <a class="cl-nav-link" href="#cl-comparative"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z M9 3v18 M15 3v18 M3 9h18 M3 15h18"/></svg><span><strong>04 · Comparative Analysis</strong><small>How do different design dimensions relate?</small></span><span class="cl-nav-arrow" aria-hidden="true">›</span></a>
+            <a class="cl-nav-link" href="#cl-evidence-section"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l5 5 M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></svg><span><strong>05 · Explore the Evidence</strong><small>Which products and patents support these findings?</small></span><span class="cl-nav-arrow" aria-hidden="true">›</span></a>
+            <a class="cl-nav-link" href="#cl-methodology"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16 M12 5Q7 1 2 4v15q5-3 10 2 5-5 10-2V4q-5-3-10 1"/></svg><span><strong>06 · Research Methodology</strong><small>How were the statistics calculated?</small></span><span class="cl-nav-arrow" aria-hidden="true">›</span></a></div>
+    </nav>
+    <section class="cl-hero" id="cl-overview">
+        <div>
+            <div class="cl-kicker">01 / Collection overview</div>
+            <h2 id="cl-overview-heading">From fastener<br>to function.</h2>
+            <div class="cl-intro">{{ include.intro | markdownify }}</div>
+            <div class="cl-status" id="cl-load-status" role="status"></div>
+            <noscript><p><a href="{{ '/browse.html' | relative_url }}">Browse the records behind the analysis</a></p></noscript>
+        </div>
+        <div class="cl-hero-metrics" id="cl-metrics"></div>
+    </section>
+    <section class="cl-section" id="cl-placement">
+        <div class="cl-kicker">02 / Relationship mapping · Placement</div>
+        <h2 id="cl-placement-heading">Where does access happen?</h2>
+        <p class="cl-sub">Explore a schematic front and back garment map. The size of each marker represents how many closure records are coded at that location. Select a region to see its evidence.</p>
+        <div class="cl-body-grid">
+            <div class="cl-panel">
+                <svg class="cl-map" viewBox="0 0 650 470" role="group" aria-label="Front and back garment silhouettes showing coded closure locations" id="cl-body-svg"></svg>
+                <p class="cl-caption">Schematic locations, not anatomical measurements. Left/right and combined regions are shown once; a record may contribute to multiple locations.</p></div>
+            <div class="cl-panel">
+                <h3>Location index</h3>
+                <div id="cl-location-list"></div>
+                <p class="cl-caption" id="cl-location-note"></p>
+            </div></div>
+    </section>
+    <section class="cl-section" id="cl-descriptive">
+        <div class="cl-kicker">03 / Descriptive analysis · Application</div>
+        <h2 id="cl-descriptive-heading">Three design contexts</h2>
+        <p class="cl-sub">Compare selected documented design objectives within adaptive, medical and protective apparel. Each proportion uses that primary apparel category as its denominator.</p>
+        <div class="cl-stories" id="cl-stories"></div>
+    </section>
+    <section class="cl-section" id="cl-functions">
+        <div class="cl-kicker">Descriptive analysis · Function</div>
+        <h2 id="cl-functions-heading">One closure, many purposes</h2>
+        <p class="cl-sub" id="cl-multi"></p>
+        <div class="cl-panel">
+            <div id="cl-purpose-legend" class="cl-legend"></div>
+            <div id="cl-purpose-list"></div>
+            <p class="cl-caption">Each symbol is one closure record with the named purpose; its shape and color indicate primary apparel category. The same record may appear in multiple rows. Click any row to view records.</p></div>
+    </section>
+    <section class="cl-section" id="cl-comparative">
+        <div class="cl-kicker">04 / Comparative analysis · Design space</div>
+        <h2 id="cl-comparative-heading">Find a new design direction.</h2>
+        <p class="cl-caption"><a href="#cl-design-needs">Designing for a user need ↓</a> · <a href="#cl-systems">Closures working together ↓</a></p>
+        <p class="cl-sub">Explore the combinations of mechanism and application. Larger circles indicate higher frequency; a dash indicates no coded record in that combination. Empty combinations are potential topics for further collection, not evidence of market absence.</p>
+        <div class="cl-panel">
+            <div class="cl-tools">
+                <label for="cl-matrix-level">Mechanism detail</label>
+                <select id="cl-matrix-level">
+                    <option value="family">Closure family (proposed)</option>
+                    <option value="type">Individual closure type</option>
+                </select>
+                <label for="cl-matrix-mode">Compare closure mechanism with</label>
+                <select id="cl-matrix-mode">
+                    <option value="apparel_category">Primary apparel category</option>
+                    <option value="closure_purpose">Closure purpose</option>
+                    <option value="method_operation">Method of operation</option>
+                    <option value="user_access_need">User or access need</option>
+                    <option value="intended_user_group">Intended user group</option>
+                    <option value="record_type">Commercial products vs. patents</option>
+                    <option value="closure_location">Closure location</option>
+                </select></div>
+            <div class="cl-matrix-wrap" id="cl-matrix"></div>
+            <p class="cl-caption" id="cl-matrix-note"></p>
+            <h3>Underrepresented combinations</h3>
+            <div class="cl-gap-list" id="cl-gap-list"></div>
+        </div>
+    </section>
+    <section class="cl-section" id="cl-design-needs">
+        <div class="cl-kicker">04 / Design exploration · User needs</div>
+        <h2 id="cl-design-needs-heading">Designing for…</h2>
+        <p class="cl-sub">Start with a documented user or access need, then explore closure mechanisms, locations and functional objectives in the collection.</p>
+        <div class="cl-panel">
+            <div class="cl-tools">
+                <label for="cl-need">Select a user or access need</label>
+                <select id="cl-need"></select>
+                <button class="cl-reset" id="cl-need-evidence" type="button">View matching records</button></div>
+            <p id="cl-need-count" role="status"></p>
+            <div class="cl-need-results" id="cl-need-results"></div>
+        </div>
+    </section>
+    <section class="cl-section" id="cl-systems">
+        <div class="cl-kicker">04 / Design exploration · Systems</div>
+        <h2 id="cl-systems-heading">Closures working together</h2>
+        <p class="cl-sub">Pairs of mechanisms documented for the same named garment and brand, grouped using linked garment records. These are observed associations, not proof that both mechanisms are present in every product variant.</p>
+        <div class="cl-panel" id="cl-pairs"></div>
+    </section>
+    <section class="cl-section" id="cl-evidence-section">
+        <div class="cl-kicker">05 / Evidence</div>
+        <div class="cl-head">
+            <h2 id="cl-evidence-heading">Explore the records</h2>
+            <button type="button" class="cl-reset" id="cl-reset">Show all records</button></div>
+        <div class="cl-evidence">
+            <a href="#cl-comparative" class="cl-back" id="cl-back">↑ Back to chart</a>
+            <h3 id="cl-selection" tabindex="-1" aria-live="polite">All closure records</h3>
+            <p class="cl-caption" id="cl-selection-count"></p>
+            <p class="cl-caption" id="cl-id-note"></p>
+            <div class="cl-records" id="cl-records"></div>
+        </div>
+    </section>
+    <section class="cl-method" id="cl-methodology">
+        {{ include.methodology | markdownify }}
+        <p class="cl-caption" id="cl-version"></p>
+    </section></div>

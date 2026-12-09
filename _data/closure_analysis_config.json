@@ -208,6 +208,26 @@
       "symbol": "▬"
     }
   ],
+  "stories": [
+    {
+      "category": "Adaptive/Accessible Apparel",
+      "purpose": "Dressing independence",
+      "title": "Dress with greater independence",
+      "icon": "adaptive"
+    },
+    {
+      "category": "Medical/Clinical Apparel",
+      "purpose": "Medical/clinical access",
+      "title": "Access without full removal",
+      "icon": "medical"
+    },
+    {
+      "category": "Protective/PPE Apparel",
+      "purpose": "Safety/hazard protection",
+      "title": "Maintain protective coverage",
+      "icon": "protective"
+    }
+  ],
   "aliases": {
     "apparel_category": {
       "Performance/Sport/Outdoor Apparel": "Performance/Sport /Outdoor Apparel"

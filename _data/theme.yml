@@ -108,14 +108,15 @@ navbar-background: bg-transparent
 bootswatch: # leave blank or comment out for plain bootstrap
 
 # THEME FONTS [optional!]
-# Masthead options: buttons (sans serif with button O's) or sketch (original).
-title-style: buttons
+# Masthead options: outlined-buttons, buttons, or sketch.
+title-style: outlined-buttons
 title-button-image: /assets/buttons.png
+title-outline-button-image: /assets/img/outlined-button.svg
 base-font-size: 1.125rem
 text-color: "#39333E"
 link-color: "#654278"
 base-font-family: '"Source Sans 3", "Segoe UI", sans-serif'
-font-cdn: '<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;family=Zen+Loop:wght@400&amp;display=swap" rel="stylesheet">'
+font-cdn: '<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&amp;family=Saira+Extra+Condensed:wght@200&amp;family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Zen+Loop:wght@400&amp;display=swap" rel="stylesheet">'
 
 # THEME ICONS [optional!]
 # default icons can be overridden or new icons can be added using "icons" object

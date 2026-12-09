@@ -1,4 +1,8 @@
-{%- if site.data.theme.title-style == 'buttons' -%}
+{%- if site.data.theme.title-style == 'buttons' or site.data.theme.title-style == 'outlined-buttons' -%}
+{%- assign button_image = site.data.theme.title-button-image -%}
+{%- if site.data.theme.title-style == 'outlined-buttons' -%}
+  {%- assign button_image = site.data.theme.title-outline-button-image -%}
+{%- endif -%}
 <span class="visually-hidden">{{ site.title | escape }}</span>
 <span aria-hidden="true">
   {%- assign title_words = site.title | upcase | split: ' ' -%}
@@ -7,7 +11,7 @@
     {%- assign letters = word | split: '' -%}
     {%- for letter in letters -%}
       {%- if letter == 'O' -%}
-      <img class="title-button" src="{{ site.data.theme.title-button-image | relative_url | escape }}" alt="" width="512" height="512">
+      <img class="title-button" src="{{ button_image | relative_url | escape }}" alt="" width="512" height="512">
       {%- else -%}
       {{- letter | escape -}}
       {%- endif -%}

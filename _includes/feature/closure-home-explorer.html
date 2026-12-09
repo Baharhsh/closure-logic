@@ -1,0 +1,75 @@
+<section class="clh-intro" aria-labelledby="small-details-big-differences">
+    <div class="clh-intro-copy">
+        <p class="clh-kicker">A digital collection of closures and fasteners</p>
+        {{ include.intro | markdownify }}
+        <div class="clh-intro-actions">
+            {{ include.actions }}
+        </div>
+    </div>
+    <section class="clh-stats" aria-labelledby="closure-stats-heading" id="closure-stats" hidden>
+        <h3 class="clh-kicker" id="closure-stats-heading">In the collection</h3>
+        <dl class="closure-stats">
+            <div><dt>Closure records</dt><dd data-stat="total"></dd></div>
+            <div><dt>Closure types defined</dt><dd data-stat="defined"></dd></div>
+            <div><dt>Commercial product records</dt><dd data-stat="commercial"></dd></div>
+            <div><dt>Patent records</dt><dd data-stat="patents"></dd></div>
+        </dl>
+        <p class="clh-stat-note" id="clh-stat-note"></p>
+    </section>
+</section>
+
+<section class="clh-ways" aria-labelledby="ways-in">
+    <h2 id="ways-in">Start exploring</h2>
+    <div class="clh-way-grid">
+        <a class="clh-way clh-way-type" href="#closure-types">
+            <svg aria-hidden="true" fill="none" height="34" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" width="34">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="10" cy="10" r="1"/>
+                <circle cx="14" cy="10" r="1"/>
+                <circle cx="10" cy="14" r="1"/>
+                <circle cx="14" cy="14" r="1"/>
+                </svg>
+            <span><strong>By closure type</strong><span>Twenty mechanisms, from magnetic fasteners to frog closures.</span></span>
+        </a>
+        <a class="clh-way clh-way-access" href="{{ '/browse.html' | relative_url }}#user_access_need:">
+            <svg aria-hidden="true" fill="none" height="34" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 24 24" width="34">
+                <circle cx="12" cy="7" r="4"/>
+                <path d="M4 21a8 8 0 0 1 16 0"/>
+                </svg>
+            <span><strong>By user or access need</strong><span>Closures documented for a specific need or user group.</span></span>
+        </a>
+        <a class="clh-way clh-way-apparel" href="{{ '/browse.html' | relative_url }}#apparel_category:">
+            <svg aria-hidden="true" fill="none" height="34" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="34">
+                <path d="M8 3L3 6l2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0Z"/>
+                </svg>
+            <span><strong>By apparel category</strong><span>Adaptive, medical, protective, everyday, sport, special population and occupational apparel.</span></span>
+        </a>
+    </div>
+</section>
+
+<section class="clh-types" id="closure-types" aria-labelledby="types-h">
+    <div class="clh-section-heading">
+        <div>
+            <h2 id="types-h">Explore closure types</h2>
+            <p>Most drawings show the closure open, then closed. Select one to see its records.</p>
+        </div>
+        <a href="{{ '/glossary.html' | relative_url }}">Full definitions in the Glossary →</a>
+    </div>
+    <div class="clh-type-grid">
+        {% for closure in site.data['closure-types'] %}
+        {% capture browse_url %}{{ '/browse.html' | relative_url }}#closure_type:{{ closure.closure_type | url_param_escape }}{% endcapture %}
+        <a class="clh-type" data-type="{{ closure.closure_type | escape }}" href="{{ browse_url | escape }}">
+            {% assign sketch = closure.sketch_location | default: closure.image_location %}
+            {% if sketch %}
+            <img class="clh-sketch" src="{{ sketch | relative_url | escape }}" alt="{{ closure.sketch_alt | default: '' | escape }}" decoding="async" loading="lazy">
+            {% endif %}
+            <span class="clh-type-caption">
+                <strong>{{ closure.closure_type | escape }}</strong>
+                <span class="clh-count"></span>
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+    <p class="clh-stat-note" id="clh-class-note"></p>
+</section>
+
