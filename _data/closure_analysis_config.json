@@ -1,0 +1,219 @@
+{
+  "version": "Draft · 65-record source snapshot · 2026-12-09",
+  "terms": {
+    "record_type": {
+      "Commercial product": "A garment, footwear item, or wearable with a documented commercial offering. The item may be sold out or discontinued.",
+      "Patents": "A published patent application or a granted patent that documents a relevant closure or garment design. Includes utility and design documents."
+    },
+    "apparel_category": {
+      "Adaptive/Accessible Apparel": "Apparel designed to support independent or assisted dressing, dexterity, mobility, or seated use.",
+      "Medical/Clinical Apparel": "Apparel designed to facilitate treatment, clinical access, recovery, or management of a medical device.",
+      "Protective/PPE Apparel": "Apparel whose primary documented purpose is protection against a hazard. Code the design intent supported by the source.",
+      "Occupational/Uniform Apparel": "Apparel designed for a specific job, service, or uniformed role. Use Protective/PPE Apparel as primary when hazard protection is the main documented function.",
+      "Performance/Sport /Outdoor Apparel": "Apparel or footwear designed for sport, outdoor activity, or physical performance.",
+      "Everyday Functional Apparel": "General-use apparel with documented functional features such as adjustability, access, support, or ease of use.",
+      "Special Population Apparel": "Apparel designed around the documented needs of a particular age or care population."
+    },
+    "garment_type": {
+      "Shirt/button-down": "A shirt or blouse with a front placket or opening, including adaptive versions that retain the appearance of buttons.",
+      "T-shirt/knit top": "A knit upper-body garment in a T-shirt or similar casual top form. It may have access openings.",
+      "Cardigan/sweater": "A knit layering top, with or without a front opening.",
+      "Hoodie/sweatshirt": "A casual or athletic upper-body layer in sweatshirt construction, with or without a hood or front opening.",
+      "Pants/trousers": "A bifurcated lower-body garment. This existing category includes shorts when the record is coded at the broad garment-type level.",
+      "Dress": "A one-piece garment with a skirted lower section. Existing patient-gown records use this legacy code and are listed for review.",
+      "Jacket/coat": "An upper-body outerwear garment for layering, weather, work, or protection.",
+      "Underwear/brief": "A lower-body undergarment such as a brief. Existing nursing bra records use this legacy code and are listed for review.",
+      "Shoe": "Footwear that encloses or supports the foot. The existing project code also covers boots when coded at this level.",
+      "Jumpsuit/sleeper": "A one-piece garment joining a top and lower section, typically covering the torso and legs.",
+      "Vest": "A sleeveless upper-body garment, including protective or occupational vests."
+    },
+    "intended_user_group": {
+      "Limited hand dexterity": "Wearers with limited fine motor control, finger coordination, or grip when the source identifies that audience.",
+      "One-handed users": "Wearers who dress using one hand. Apply when the intended audience is documented.",
+      "Wheelchair users/seated wearers": "Wearers who use a wheelchair or need a design that accommodates dressing or wearing the garment while seated.",
+      "Caregiver-assisted wearers": "Wearers who receive help from another person when dressing, undressing, or adjusting the garment.",
+      "Older adults": "Wearers identified by the source as older adults or seniors.",
+      "Oncology/infusion patients": "Wearers receiving cancer care or infusion treatment. A port or line alone does not establish oncology or infusion use.",
+      "Post-surgical/recovery": "Wearers recovering from surgery or another documented procedure for which the garment is designed.",
+      "Pediatric": "Infant, child, or adolescent wearers in the documented size or intended age range.",
+      "Occupational/first responder": "Wearers in a specified occupation or response role for which the garment is designed.",
+      "General/universal": "A garment intended for a broad audience, as supported by the source or its general-use positioning.",
+      "Breastfeeding/lactating parents": "Wearers who need access for breastfeeding, milk expression, or both."
+    },
+    "user_access_need": {
+      "One-handed operation": "The relevant closure action can be completed using one hand.",
+      "Reduced fine motor demand": "The user needs fewer or simpler fine motor actions such as pinching, aligning small parts, threading, or buttoning.",
+      "Seated dressing": "The user needs to don, doff, or adjust the garment while seated.",
+      "Caregiver-assisted dressing": "The wearer needs another person to assist with donning, doffing, or adjusting the garment.",
+      "Limited shoulder/arm range of motion": "The user needs less reaching, overhead movement, or rotation of the shoulder or arm during dressing.",
+      "Medical device or port access": "The user or clinician needs access to a device or treatment site while the garment remains substantially in place.",
+      "Hands-free entry": "The wearer can enter the garment or footwear without using the hands for the entry step.",
+      "Rapid donning/doffing": "The wearer or helper needs to dress or undress quickly or in fewer steps.",
+      "Disrobing prevention": "The care situation requires resistance to unintended or unsupervised garment removal.",
+      "Hazard protection": "The wearer needs the garment to maintain coverage against a documented hazard at or near the opening.",
+      "Modesty/coverage": "The wearer needs body coverage during dressing, treatment, or garment opening.",
+      "Breastfeeding/nursing access": "The wearer needs to expose the breast or cup area for nursing or milk expression without removing the garment."
+    },
+    "closure_type": {
+      "Magnetic fastener": "Mating components are drawn together by magnetic attraction, including magnets concealed in a garment seam or placket.",
+      "Hook-and-loop/Velcro": "Opposing hook and loop surfaces interlock when pressed together and separate when peeled apart.",
+      "Snap": "Mating stud and socket parts engage under pressure.",
+      "Button and buttonhole": "A button passes through an opening formed in the fabric.",
+      "Zipper (separating)": "A slider joins two tracks that can disengage fully at an end. A two-way zipper can also be separating.",
+      "Zipper (non-separating)": "A slider opens and closes tracks that remain joined at one or both ends. The number of sliders is coded separately in descriptive text.",
+      "Hook-and-eye": "A hook engages a small eye or loop, often on an undergarment or concealed opening.",
+      "Hook-and-dee": "A hook engages a D-shaped mating ring, as in some turnout closures.",
+      "Buckle": "Mating hardware secures or adjusts a strap through engagement or threading. Describe the actual actuation under Method of Operation.",
+      "Drawcord/toggle": "A cord gathers or adjusts an opening. It is held in position by a cord stop or toggle when provided.",
+      "Mechanical hinge": "A pivoting mechanism changes an opening between configurations, such as open and closed footwear positions.",
+      "Elastic/pull-on (no fastener)": "Stretch or garment geometry allows entry and then retains fit without discrete fastening hardware.",
+      "Overlap panel": "Overlapping panels provide coverage or access control. Code other fastening elements separately when documented.",
+      "Tie/lace": "Flexible ties or laces secure an opening by tying or threading, as documented by the source.",
+      "Toggle-and-loop": "An elongated toggle is inserted through a separate loop to hold two garment sides together.",
+      "Rotary dial-and-cable": "A rotary dial tensions a cable or lace routed across an opening.",
+      "Frog closure": "A loop engages a knot or ornamental button on the opposite panel, commonly on a decorative braid or cord base.",
+      "Clip/clamp": "A clip or clasp catches and retains a mating part. Use for documented clip mechanisms such as nursing clips.",
+      "Hook-and-bar": "A hook engages a straight mating bar, commonly at a waistband. Distinguish it from hooks that engage an eye or a D-ring.",
+      "Button-and-loop": "A button passes through a separate textile or cord loop instead of a worked hole in the garment fabric."
+    },
+    "closure_location": {
+      "Center front/placket": "A closure on the front centerline or front placket of an upper-body garment.",
+      "Center back": "A closure on the back centerline or across the central back opening.",
+      "Shoulder (left/right)": "A closure along or near one or both shoulder seams.",
+      "Chest (left/right)": "A closure over the left or right chest, or both, including localized chest-access openings.",
+      "Cuff": "A closure at the end of the sleeve or wrist opening.",
+      "Waistband": "A closure at the waist edge of the garment.",
+      "Fly": "A front opening below the waistband of a lower-body garment.",
+      "Side seam": "A closure at or near the lateral seam of the torso or hip.",
+      "Inseam / leg": "A closure along an inseam or elsewhere on the leg, as identified by the source.",
+      "Neckline": "A closure at or immediately beside the neck opening.",
+      "Heel/ankle (footwear)": "A footwear closure at the heel or ankle entry area.",
+      "Sleeve/arm": "A closure along the sleeve or arm, apart from a location specifically at the cuff or shoulder."
+    },
+    "method_operation": {
+      "Align and press (self-closing)": "Bring mating parts into alignment and close them with light contact or magnetic attraction.",
+      "Press to engage": "Apply direct pressure to seat a mechanical fastener or clip.",
+      "Peel and press": "Peel the mating surfaces apart to open and press them together to close.",
+      "Pull tab or slider": "Move a pull or slider along a guide or zipper track.",
+      "Hook into eye or ring": "Place the hook through or around its mating eye or ring.",
+      "Push through buttonhole": "Push the button through a worked hole in the fabric.",
+      "Step-in (hands-free)": "Use the foot or body weight to enter and actuate the closure without hand assistance.",
+      "Pull-on (no manipulation)": "Pull the item over the body through its opening without operating a discrete fastener.",
+      "Operated by caregiver": "The source identifies a caregiver as the operator. Pair with the physical action when both are documented.",
+      "Tighten and secure cord": "Draw a cord or tie to the required tension and secure it as documented, for example with a stop or knot.",
+      "Insert until it latches": "Insert one component until the mating catch engages. Record the release action in the description if documented.",
+      "Insert toggle through loop": "Push the elongated toggle through its mating loop and let it seat.",
+      "Turn dial to tighten/release": "Rotate the dial to adjust cable tension. Describe the actual release action in the notes when the source specifies it.",
+      "Insert knot/button through loop": "Pass the knot or ornamental button of a frog closure through the mating loop.",
+      "Hook onto bar": "Engage a hook over a straight mating bar."
+    },
+    "closure_purpose": {
+      "Dressing independence": "Supports the wearer in dressing or undressing with less or no assistance.",
+      "Caregiver assistance/efficiency": "Makes it easier for a helper to dress, reposition, adjust, or undress the wearer.",
+      "Medical/clinical access": "Provides access to a treatment site or device while limiting removal of the garment.",
+      "Adjustability/fit": "Changes garment tension, position, or size to fit the wearer or conditions of use.",
+      "Comfort/pressure relief": "Reduces closure-related pressure, bulk, friction, or skin contact when supported by the source.",
+      "Safety/hazard protection": "Maintains protective coverage or limits exposure to a specified hazard at the closure.",
+      "Security (resists opening)": "Keeps a closure engaged during use or resists unintended or unauthorized opening.",
+      "Modesty/dignity": "Maintains body coverage and discretion during opening, dressing, or care.",
+      "Speed of donning/doffing": "Reduces the time or steps needed to put on or remove the item.",
+      "Aesthetic concealment": "Hides the functional mechanism or preserves the appearance of conventional styling.",
+      "Breastfeeding/nursing access": "Allows a cup or panel to open for nursing or milk expression."
+    },
+    "wearable_product_form": {
+      "Garment": "Clothing worn on the body, including protective and clinical garments.",
+      "Footwear": "A wearable designed for the foot. State whether footwear is included when reporting garment-only counts.",
+      "Accessory / hosiery": "A wearable accessory or hosiery with a closure relevant to the project scope."
+    }
+  },
+  "families": {
+    "Magnetic": [
+      "Magnetic fastener"
+    ],
+    "Press-to-engage": [
+      "Hook-and-loop/Velcro",
+      "Snap"
+    ],
+    "Slide": [
+      "Zipper (separating)",
+      "Zipper (non-separating)"
+    ],
+    "Hook-and-catch": [
+      "Hook-and-eye",
+      "Hook-and-dee",
+      "Hook-and-bar",
+      "Clip/clamp"
+    ],
+    "Pass-through": [
+      "Button and buttonhole",
+      "Button-and-loop",
+      "Toggle-and-loop",
+      "Frog closure"
+    ],
+    "Strap and tension": [
+      "Buckle",
+      "Drawcord/toggle",
+      "Tie/lace",
+      "Rotary dial-and-cable"
+    ],
+    "No hardware": [
+      "Elastic/pull-on (no fastener)",
+      "Overlap panel"
+    ],
+    "Pivot": [
+      "Mechanical hinge"
+    ]
+  },
+  "categories": [
+    {
+      "label": "Adaptive/Accessible Apparel",
+      "short": "Adaptive",
+      "color": "#00766f",
+      "symbol": "●"
+    },
+    {
+      "label": "Medical/Clinical Apparel",
+      "short": "Medical",
+      "color": "#79511e",
+      "symbol": "■"
+    },
+    {
+      "label": "Protective/PPE Apparel",
+      "short": "Protective",
+      "color": "#9a374d",
+      "symbol": "▲"
+    },
+    {
+      "label": "Everyday Functional Apparel",
+      "short": "Everyday",
+      "color": "#415e9c",
+      "symbol": "◆"
+    },
+    {
+      "label": "Performance/Sport /Outdoor Apparel",
+      "short": "Sport/outdoor",
+      "color": "#695087",
+      "symbol": "✚"
+    },
+    {
+      "label": "Special Population Apparel",
+      "short": "Special population",
+      "color": "#9b4e19",
+      "symbol": "✖"
+    },
+    {
+      "label": "Occupational/Uniform Apparel",
+      "short": "Occupational",
+      "color": "#555b63",
+      "symbol": "▬"
+    }
+  ],
+  "aliases": {
+    "apparel_category": {
+      "Performance/Sport/Outdoor Apparel": "Performance/Sport /Outdoor Apparel"
+    },
+    "secondary_apparel_category": {
+      "Performance/Sport/Outdoor Apparel": "Performance/Sport /Outdoor Apparel"
+    }
+  }
+}

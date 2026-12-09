@@ -11,3 +11,4 @@ For example, objects can be in a folder contained inside the project, like the d
 Or hosted in a separate web accessible location (e.g. the value of "object_download" would be `https://www.lib.uidaho.edu/digital/example/demo_001.jpg`).
 
 Check the documentation for details of Rake tasks to process object files and how find API links.
+
