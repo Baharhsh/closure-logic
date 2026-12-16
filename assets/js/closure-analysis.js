@@ -49,7 +49,7 @@ function onActivate(element, action) {
 }
 
 function initialize() {
-    const {source, config, records, values, children} = readCollection();
+    const {config, records, values, children} = readCollection();
     const total = records.length;
     if (!total) {
         status.textContent = 'No closure records found in the active collection metadata.';
@@ -94,7 +94,7 @@ function initialize() {
                 <small><b class="cl-list-num">${index + 1}.</b> ID: ${escape(id)} · ${escape(record.closure_type || 'Unclassified')} · ${escape(record.record_type)}</small>
                 ${escape(title)} ${garment} <span aria-hidden="true">↗</span>
             </a>`;
-        }).join('') : '<p class="cl-empty">No coded records for this combination in the current collection.</p>';
+        }).join('') : '<p class="cl-empty">No matching records in the current collection.</p>';
 
         if (moveFocus) {
             heading.focus({preventScroll: true});
@@ -109,11 +109,13 @@ function initialize() {
     const largestId = Math.max(...numbers);
     const gaps = largestId <= 10000 ? Array.from({length: largestId}, (_, index) => index + 1)
         .filter(number => !numbers.has(number)).map(number => 'cl_' + String(number).padStart(3, '0')) : [];
-    byId('cl-id-note').textContent = 'List numbers count the displayed records. Object IDs are permanent identifiers.' +
-        (gaps.length ? ' IDs not present in the current sequence: ' + gaps.join(', ') + '.' : '');
-    status.textContent = `${total} closure records · ${source.length - total} other website objects excluded from primary counts` +
-        (duplicateIds ? ' · Warning: duplicate closure identifiers' : '');
-    byId('cl-version').textContent = config.version ? 'Analysis configuration: ' + config.version + '.' : '';
+    byId('cl-id-note').textContent = '';
+    byId('cl-id-note').hidden = true;
+    if (gaps.length || duplicateIds) {
+        console.info('Closure Logic metadata diagnostics:', {missingIds: gaps, duplicateIds});
+    }
+    status.textContent = ''; // Diagnostics are reported in the developer console above.
+    byId('cl-version').textContent = '';
     const metrics = [
         [total, 'closure records'],
         [typeNames.filter(type => count('closure_type', type)).length, 'of ' + typeNames.length + ' defined closure types represented'],
@@ -158,22 +160,39 @@ function initialize() {
         const term = control.dataset.location;
         showEvidence(records.filter(record => has(record, 'closure_location', term)), term, control);
     }));
-    byId('cl-location-note').textContent = `${blank('closure_location')} records have no coded location. The index also includes any locations outside the schematic.`;
+    byId('cl-location-note').textContent = 'The location index summarizes documented closure positions, including any locations outside the schematic.';
+    const schematicCaption = [...(byId('cl-placement') || root).querySelectorAll('p')]
+        .find(p => p.textContent.trim().startsWith('Schematic locations, not anatomical measurements.'));
+    if (schematicCaption) schematicCaption.textContent = 'Schematic representation of closure locations, rather than anatomical measurements. Combined left/right regions are shown once; a record may contribute to multiple locations.';
 
-    byId('cl-stories').innerHTML = config.stories.map(({category, purpose, title, icon}, index) => {
+    // Explain the scope of the three selected design examples before the cards.
+    const stories = byId('cl-stories');
+    const storyIntro = '<strong>Why these three contexts?</strong> Adaptive, medical and protective apparel illustrate different functional roles of closures: enabling dressing, providing clinical access and maintaining protective coverage. These are selected examples, not an exhaustive comparison of apparel categories.';
+    const storyReading = '<strong>How to read the cards:</strong> Each percentage is the number of closure records coded for the stated design objective divided by all closure records in that primary apparel category, rounded to the nearest whole percent. The two most frequent closure types are listed for the entire category, not only the records matching the objective (ties at the cutoff are ordered alphabetically). Select the button to examine the matching records. A record may have multiple purposes. These figures describe the collection, not market prevalence or demonstrated effectiveness.';
+    const originalIntro = [...(stories.closest('section') || stories.parentElement).querySelectorAll('p')]
+        .find(p => p.textContent.includes('Compare selected documented design objectives'));
+    if (originalIntro) {
+        originalIntro.innerHTML = storyIntro;
+        originalIntro.insertAdjacentHTML('afterend', `<p>${storyReading}</p>`);
+    } else {
+        stories.insertAdjacentHTML('beforebegin', `<p>${storyIntro}</p><p>${storyReading}</p>`);
+    }
+
+    stories.innerHTML = config.stories.map(({category, purpose, title, icon}, index) => {
         const subset = records.filter(record => has(record, 'apparel_category', category));
         const quantity = count('closure_purpose', purpose, subset);
         const top = ranked('closure_type').map(term => [term, count('closure_type', term, subset)])
-            .filter(([, number]) => number).sort((a, b) => b[1] - a[1]).slice(0, 2);
-        const list = top.map(([term, number]) => `${escape(term)} (${number})`).join('<br>') || 'None coded';
+            .filter(([, number]) => number).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2);
+        const list = top.map(([term, number]) => `${escape(term)} (${number})`).join('<br>');
         return `<article class="cl-case" style="--cl-category-color: ${escape(categoryColor(category))}">
             <svg class="cl-case-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${storyIcons[icon] || ''}</svg>
             <div class="cl-kicker">${escape(categoryName(category))} apparel</div>
             <h3>${escape(title)}</h3>
             <div class="cl-big">${subset.length ? percent(quantity, subset.length) + '%' : '—'}</div>
-            <p>${quantity} of ${subset.length} records coded for ${escape(purpose.toLowerCase())}.</p>
-            <p><strong>Most represented mechanisms</strong><br>${list}</p>
-            <button type="button" data-story="${index}" aria-pressed="false">Explore this design objective</button>
+            <p>${quantity} of ${subset.length} ${escape(categoryName(category).toLowerCase())} apparel closure records are coded for ${escape(purpose.toLowerCase())}.</p>
+            <p>${escape(config.terms.closure_purpose[purpose] || '')}</p>
+            ${list ? `<p><strong>Most frequent closure types in this category</strong><br>${list}</p>` : ''}
+            <button type="button" data-story="${index}" aria-pressed="false">View ${quantity} matching ${quantity === 1 ? 'record' : 'records'}</button>
         </article>`;
     }).join('');
     byId('cl-stories').querySelectorAll('button').forEach(control => onActivate(control, () => {
@@ -207,6 +226,14 @@ function initialize() {
 
     const matrixMode = byId('cl-matrix-mode');
     const matrixLevel = byId('cl-matrix-level');
+    // Keep the two existing matrix modes, but make the individual types the default.
+    const familyOption = [...matrixLevel.options].find(option => option.value === 'family');
+    const typeOption = [...matrixLevel.options].find(option => option.value !== 'family' && option.value !== '');
+    if (familyOption) familyOption.textContent = 'Closure family (analytical grouping)';
+    if (typeOption) {
+        typeOption.textContent = 'Individual closure types';
+        matrixLevel.value = typeOption.value;
+    }
     const familyEntries = Object.entries(config.families);
     const familyOf = type => familyEntries.find(([, types]) => types.includes(type))?.[0] || 'Other / unclassified';
 
@@ -249,7 +276,7 @@ function initialize() {
             ${escape(field === 'apparel_category' ? categoryName(label) : label)}<br><small>n=${total}</small>
         </th>`).join('');
         const body = tableRows.map((row, rowIndex) => {
-            const details = row.definition ? `<details><summary>Definition / types</summary><small>${escape(row.definition)}</small></details>` : '';
+            const details = row.definition ? `<details><summary>${byFamily ? 'Included closure types' : 'Definition'}</summary><small>${escape(row.definition)}</small></details>` : '';
             const cells = row.cells.map((cell, columnIndex) => {
                 const quantity = cell.records.length;
                 const column = columns[columnIndex];
@@ -259,7 +286,7 @@ function initialize() {
                 const color = field === 'apparel_category' ? categoryColor(column) : '#287d78';
                 const bubble = quantity ? `<span class="cl-bubble" style="--cl-bubble-size: ${17 + 20 * Math.sqrt(quantity / max)}px; --cl-bubble-bg: ${escape(color)}">${quantity}</span>`
                     : '<span class="cl-zero">—</span>';
-                const summary = `${quantity} records; expected ${cell.expected.toFixed(2)}`;
+                const summary = row.label === 'Unclassified' || !denominator ? `${quantity} records` : `${quantity} records; expected ${cell.expected.toFixed(2)}`;
                 return `<td${isGap ? ' class="cl-gap"' : ''}>
                     <button type="button" class="cl-cell" aria-pressed="false" data-row="${rowIndex}" data-column="${columnIndex}"
                         title="${escape(summary)}" aria-label="${escape(label + ': ' + summary)}">${bubble}</button>
@@ -277,14 +304,12 @@ function initialize() {
             const column = Number(control.dataset.column);
             showEvidence(row.cells[column].records, row.label + ' × ' + columns[column], control);
         }));
-        const baseline = denominator
-            ? `Expected counts use the ${denominator} records coded on both dimensions: row marginal × column marginal ÷ ${denominator}.`
-            : 'No records are coded on both dimensions for this comparison.';
-        byId('cl-matrix-note').textContent = `${blank(field)} records lack this comparison field. Totals count distinct records per label, so multi-valued margins need not add up. ${baseline} Dashed cells mark zero observed and expected ≥ 2. This heuristic screens the collection for follow-up.`;
+        
+        byId('cl-matrix-note').textContent = 'Counts represent closure records associated with each label. A record may contribute to multiple labels. Dashed cells identify combinations with zero observed records and an expected count of at least 2, for further investigation.';
         gaps.sort((a, b) => b.expected - a.expected);
         byId('cl-gap-list').innerHTML = gaps.length ? gaps.map(({label, expected}, index) =>
             `<button type="button" data-gap="${index}">${escape(label)} — 0 observed / ${expected.toFixed(2)} expected</button>`).join('')
-            : '<p class="cl-caption">No empty combinations meet the expected-count threshold in this view.</p>';
+            : '<p class="cl-caption">No combinations meet the exploratory screening criterion in this view.</p>';
         byId('cl-gap-list').querySelectorAll('button').forEach(control => onActivate(control, () => {
             showEvidence([], gaps[Number(control.dataset.gap)].label, control);
         }));
@@ -315,14 +340,14 @@ function initialize() {
         const subset = records.filter(record => has(record, 'user_access_need', need));
         byId('cl-need-count').textContent = need
             ? `${subset.length} of ${total} closure records (${percent(subset.length, total)}%) match this documented need.`
-            : 'No user or access needs are coded in the collection.';
+            : 'Select a user or access need to explore its associated records.';
         const groups = [['closure_type', 'Mechanisms'], ['closure_location', 'Locations'], ['closure_purpose', 'Design objectives']];
         byId('cl-need-results').innerHTML = need ? groups.map(([field, label]) => {
             const options = unique(subset.flatMap(record => values(record, field)))
                 .map(term => [term, count(field, term, subset)]).sort((a, b) => b[1] - a[1]);
             const buttons = options.map(([term, quantity]) =>
                 `<button type="button" data-field="${field}" data-value="${escape(term)}">${escape(term)} · ${quantity}</button>`).join('');
-            return `<div><h3>${label}</h3>${buttons || '<p>No coded values</p>'}</div>`;
+            return `<div><h3>${label}</h3>${buttons || '<p>No matching records for this selection.</p>'}</div>`;
         }).join('') : '';
         byId('cl-need-results').querySelectorAll('button').forEach(control => onActivate(control, () => {
             const {field, value} = control.dataset;
@@ -361,13 +386,19 @@ function initialize() {
         });
     }
     const pairList = [...pairs.values()].sort((a, b) => b.count - a.count);
-    byId('cl-pairs').innerHTML = `<p class="cl-caption">${garments.size} distinct named garment/brand groups with linked records. Each pair counts once per group.</p>` +
+    byId('cl-pairs').innerHTML = `<p class="cl-caption">${garments.size} linked garment–brand groups are represented. Each mechanism pair is counted once per group.</p>` +
         pairList.map(({label, count}, index) =>
             `<button type="button" class="cl-region" data-pair="${index}"><span>${escape(label)}</span><strong>${count}</strong></button>`).join('');
     byId('cl-pairs').querySelectorAll('button').forEach(control => onActivate(control, () => {
         const pair = pairList[Number(control.dataset.pair)];
         showEvidence([...pair.records], pair.label + ' · ' + pair.count + ' garment groups', control);
     }));
+
+    const comparative = byId('cl-comparative');
+    if (comparative) {
+        const heading = [...comparative.querySelectorAll('h3')].find(h => h.textContent.trim() === 'Underrepresented combinations');
+        if (heading) heading.textContent = 'Combinations for further investigation';
+    }
 
     byId('cl-reset').addEventListener('click', () => showEvidence(records, 'All closure records', null, false));
     showEvidence(records, 'All closure records', null, false);

@@ -9,17 +9,19 @@ toc-max-heading: 2
 # Collection Analysis
 
 {% capture analysis_intro %}
-A visual exploration of how closure mechanisms are positioned, operated and applied to functional, adaptive and protective wearables.
+An interactive exploration of closure mechanisms across adaptive, medical, protective, performance, and other functional wearables. The visualizations examine how closure types, locations, methods of operation, functional purposes, and user needs relate to wearable product design.
 {% endcapture %}
 
 {% capture analysis_methodology %}
 ## Analytical Methodology
 
-The analysis is based on documented closure records within the Closure Logic collection, including commercial products and published patents. Associated garment records are excluded from statistical calculations to avoid double counting.
+The analysis examines documented closure records in the Closure Logic collection, including commercial products and published patents. Individual closure records are the primary unit of analysis. Associated garment records provide design context and are excluded from primary statistical counts to avoid double counting. A garment may be represented by multiple closure records when it incorporates distinct mechanisms.
 
-Metadata are analyzed using the project’s controlled vocabulary to explore relationships among closure mechanisms, functional purposes, apparel categories, intended users, and accessibility needs. Primary apparel categories are used throughout. Records may contain multiple classifications; therefore, percentages across certain categories may exceed 100%.
+Metadata are analyzed using the project’s controlled vocabulary. Apparel-category comparisons use the primary apparel category. A record may contribute to more than one classification where multiple values are documented; therefore, category totals and percentages may exceed the total number of records and 100%, respectively. Missing classifications are not inferred and are identified where relevant to the analysis.
 
-The visualizations reflect patterns within the documented collection rather than market prevalence or independently validated product performance. Missing or unclassified metadata remain unassigned; the source CSV is used as supplied. Known spelling corrections are provided separately. Families are proposed analytical groupings, not new primary closure types. Expected counts are exploratory independence benchmarks, not significance tests. Multiple closure records may describe the same garment.
+For comparative analysis, the defined closure types are organized into eight analytical families based on their modes of engagement or operation. These families are interpretive groupings rather than additional controlled-vocabulary terms. Expected counts are calculated using records with documented values for both compared fields, under an assumption of independence. Empty combinations meeting the expected-count threshold identify patterns for further investigation, not statistically significant results or confirmed market gaps.
+
+The visualizations describe patterns within this documented collection. They do not establish market prevalence, causal relationships, or independently validated product performance. Co-occurrence of mechanisms is assessed by grouping linked records with matching garment names and brands; this does not independently establish that mechanisms are present on the same product variant.
 {% endcapture %}
 
 {% include feature/closure-analysis.html intro=analysis_intro methodology=analysis_methodology %}
